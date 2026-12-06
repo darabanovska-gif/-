@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тінь Королівства: Спадщина Данила</title>
+  <style>
+    :root {
+      --bg: #1a1614;
+      --card: #26201c;
+      --border: #4a3b31;
+      --gold: #d4af37;
+      --text: #f0e6d2;
+      --muted: #a89984;
+      --green: #3c6e47;
+      --red: #8c2d2d;
+      --amber: #b37422;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    h1 { color: var(--gold); font-size: 1.8rem; letter-spacing: 1px; }
+    h2 { color: var(--gold); font-size: 1.2rem; margin-bottom: 10px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    /* Землі */
+    .lands-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .land-btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1a1614;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .land-btn.owned {
+      background: var(--green);
+      color: #fff;
+      border-color: #5ca36b;
+    }
+
+    /* Кубик */
+    .dice-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    select, button.roll-btn {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1a1614;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button.roll-btn {
+      background: var(--gold);
+      color: #1a1614;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    button.roll-btn:hover { background: #e5c158; }
+
+    .dice-result {
+      padding: 15px;
+      border-radius: 8px;
+      background: #1a1614;
+      border: 1px solid var(--border);
+      text-align: center;
+      min-height: 85px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .res-score { font-size: 1.4rem; font-weight: bold; }
+    .res-fail { color: #e06c75; }
+    .res-part { color: #e5c07b; }
+    .res-win { color: #98c379; }
+
+    /* Персонажі */
+    .char-card {
+      background: #1a1614;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .char-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .char-name { font-weight: bold; color: var(--gold); }
+    .char-stats { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+    .ability-btn {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold);
+      cursor: pointer;
+    }
+    .ability-btn.used {
+      border-color: var(--border);
+      color: var(--muted);
+      text-decoration: line-through;
+      cursor: default;
+    }
+
+    /* Акти */
+    .act-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .act-tab {
+      padding: 8px 12px;
+      background: #1a1614;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .act-tab.active {
+      background: var(--gold);
+      color: #1a1614;
+      font-weight: bold;
+    }
+    .act-content { display: none; }
+    .act-content.active { display: block; }
+    .quest-list { margin-left: 20px; margin-top: 8px; }
+    .quest-list li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚔️ Тінь Королівства: Спадщина Данила</h1>
+      <p class="subtitle">Онлайн-гра для 5 учнів • Волинсько-Галицька держава за наступників Данила (1264–1340 рр.)</p>
+    </header>
+
+    <!-- Панель земель -->
+    <div class="panel">
+      <h2>🗺️ Скарбниця земель (клікніть, щоб змінити статус)</h2>
+      <p class="subtitle" style="margin-bottom: 10px;">Під контролем: <span id="land-count">3</span> з 6</p>
+      <div class="lands-grid" id="lands-container"></div>
+    </div>
+
+    <div class="grid">
+      <!-- Ліва колонка: Кубик і Акти -->
+      <div>
+        <div class="panel">
+          <h2>🎲 Кидок кубика d20</h2>
+          <div class="dice-controls">
+            <select id="char-select"></select>
+            <select id="stat-select">
+              <option value="sword">⚔️ Меч (війна)</option>
+              <option value="seal">📜 Печатка (дипломатія)</option>
+              <option value="book">📖 Літопис (мудрість)</option>
+            </select>
+            <button class="roll-btn" onclick="rollDice()">Кинути d20</button>
+          </div>
+          <div class="dice-result" id="dice-result">
+            Оберіть князя, характеристику та натисніть «Кинути d20»
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>📖 Сценарій гри (4 Акти)</h2>
+          <div class="act-tabs">
+            <button class="act-tab active" onclick="openAct(0)">Акт 1 (1264–1301)</button>
+            <button class="act-tab" onclick="openAct(1)">Акт 2 (1301–1308)</button>
+            <button class="act-tab" onclick="openAct(2)">Акт 3 (1308–1323)</button>
+            <button class="act-tab" onclick="openAct(3)">Акт 4 (1325–1340)</button>
+          </div>
+
+          <div class="act-content active">
+            <strong>Поділ спадщини та натиск сусідів</strong>
+            <p class="subtitle">Данило помер. Держава поділена між Васильком, Левом, Мстиславом і Шварном. Литовці тиснуть на Волинь, а посли Орди вимагають данину.</p>
+            <ul class="quest-list">
+              <li>Відбити натиск литовських племен на Волинь (перевірка <b>Меча</b>).</li>
+              <li>Приєднати Закарпаття з Мукачевим та Люблінську землю (<b>Печатка</b> або здібність Лева).</li>
+              <li>Домовитися з Ордою про збереження автономії (<b>Печатка</b>).</li>
+            </ul>
+          </div>
+
+          <div class="act-content">
+            <strong>Королівство Руське та митрополія</strong>
+            <p class="subtitle">На престол сходить Юрій І Львович. Польща та Угорщина хочуть повернути Люблін і Закарпаття.</p>
+            <ul class="quest-list">
+              <li>Домогтися від Константинополя створення Галицької митрополії у 1303 р. (<b>Літопис</b>).</li>
+              <li>Втримати Люблінську землю та Закарпаття від Польщі й Угорщини (<b>Меч</b> або <b>Печатка</b>).</li>
+            </ul>
+          </div>
+
+          <div class="act-content">
+            <strong>Битва з монголами та династична криза</strong>
+            <p class="subtitle">Спільне правління Андрія та Лева. Величезне військо Золотої Орди йде на руські землі.</p>
+            <ul class="quest-list">
+              <li>Вирішальна битва з монголами — кидають усі гравці, треба набрати 50+ балів сумарно (<b>Меч</b>).</li>
+              <li>Переконати бояр обрати мазовецького княжича Болеслава (Юрія ІІ) новим королем (<b>Печатка</b>).</li>
+            </ul>
+          </div>
+
+          <div class="act-content">
+            <strong>Боярська змова та війна за спадщину</strong>
+            <p class="subtitle">Бояри незадоволені Юрієм ІІ Болеславом і готують отруту! На кордонах стоять польський король Казимир і литовський князь Любарт.</p>
+            <ul class="quest-list">
+              <li>Розкрити боярську змову 1340 року (<b>Літопис</b> — складність 18+).</li>
+              <li>Фінальний бій/дипломатія: врятувати Волинь у союзі з Любартом і не віддати все Польщі (<b>Меч</b> або <b>Печатка</b>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Права колонка: Персонажі -->
+      <div class="panel">
+        <h2>👑 Рада Спадкоємців (5 гравців)</h2>
+        <div id="chars-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lands = [
+      { name: "Галичина", owned: true },
+      { name: "Західна Волинь", owned: true },
+      { name: "Східна Волинь", owned: true },
+      { name: "Холмщина", owned: false },
+      { name: "Люблінська земля", owned: false },
+      { name: "Закарпаття (Мукачево)", owned: false }
+    ];
+
+    const characters = [
+      { id: 0, name: "Лев Данилович", sword: 3, seal: 2, book: 0, ability: "Натиск Лева: автоматично приєднує сусідню землю" },
+      { id: 1, name: "Володимир Василькович", sword: 1, seal: 1, book: 3, ability: "Благодійність і камінь: захищає одну землю від атаки" },
+      { id: 2, name: "Юрій І Львович", sword: 1, seal: 3, book: 1, ability: "Галицька митрополія: +3 до наступного кидка всім" },
+      { id: 3, name: "Андрій Юрійович", sword: 3, seal: 1, book: 1, ability: "Братній щит: приймає удар Орди на себе" },
+      { id: 4, name: "Юрій ІІ Болеслав", sword: 0, seal: 3, book: 2, ability: "Династичний маневр: мир із Польщею чи Литвою без бою" }
+    ];
+
+    function renderLands() {
+      const container = document.getElementById("lands-container");
+      container.innerHTML = "";
+      let count = 0;
+      lands.forEach((land, idx) => {
+        if (land.owned) count++;
+        const btn = document.createElement("button");
+        btn.className = "land-btn" + (land.owned ? " owned" : "");
+        btn.textContent = (land.owned ? "✅ " : "❌ ") + land.name;
+        btn.onclick = () => { lands[idx].owned = !lands[idx].owned; renderLands(); };
+        container.appendChild(btn);
+      });
+      document.getElementById("land-count").textContent = count;
+    }
+
+    function renderChars() {
+      const container = document.getElementById("chars-container");
+      const select = document.getElementById("char-select");
+      container.innerHTML = "";
+      select.innerHTML = "";
+
+      characters.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        select.appendChild(opt);
+
+        const card = document.createElement("div");
+        card.className = "char-card";
+        card.innerHTML = `
+          <div class="char-header">
+            <span class="char-name">${c.name}</span>
+            <button class="ability-btn" onclick="useAbility(this)">Здібність (1/гру)</button>
+          </div>
+          <div class="char-stats">⚔️ Меч: +${c.sword} | 📜 Печатка: +${c.seal} | 📖 Літопис: +${c.book}</div>
+          <div style="font-size: 0.85rem;">✨ ${c.ability}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function useAbility(btn) {
+      if (!btn.classList.contains("used")) {
+        btn.classList.add("used");
+        btn.textContent = "Використано";
+      }
+    }
+
+    function rollDice() {
+      const charId = document.getElementById("char-select").value;
+      const stat = document.getElementById("stat-select").value;
+      const char = characters[charId];
+      const bonus = char[stat];
+      const roll = Math.floor(Math.random() * 20) + 1;
+      const total = roll + bonus;
+
+      let statusText = "";
+      let statusClass = "";
+      if (total <= 7) {
+        statusText = "ПРОВАЛ! Земля втрачена або виникла нова криза.";
+        statusClass = "res-fail";
+      } else if (total <= 14) {
+        statusText = "ЧАСТКОВИЙ УСПІХ! Ціль досягнута, але довелося піти на поступки.";
+        statusClass = "res-part";
+      } else {
+        statusText = "ПОВНИЙ УСПІХ! Блискуча перемога князя без втрат.";
+        statusClass = "res-win";
+      }
+
+      document.getElementById("dice-result").innerHTML = `
+        <div class="res-score ${statusClass}">🎲 ${roll} + ${bonus} = ${total}</div>
+        <div class="${statusClass}" style="font-size: 0.9rem; margin-top: 4px;">${statusText}</div>
+      `;
+    }
+
+    function openAct(index) {
+      document.querySelectorAll(".act-tab").forEach((t, i) => t.classList.toggle("active", i === index));
+      document.querySelectorAll(".act-content").forEach((c, i) => c.classList.toggle("active", i === index));
+    }
+
+    renderLands();
+    renderChars();
+  </script>
+</body>
+</html>
